@@ -6,6 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 const GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token";
 const GITHUB_USER_URL = "https://api.github.com/user";
+const GITHUB_USER_EMAILS_URL = "https://api.github.com/user/emails";
 const SESSION_COOKIE = "auth-session";
 const STATE_COOKIE = "auth-state";
 const SESSION_MAX_AGE_SECONDS = 365 * 24 * 60 * 60; // 1 year
@@ -38,6 +39,14 @@ const githubUserSchema = z.object({
   login: z.string(),
   name: z.string().nullable(),
 });
+
+const githubEmailsSchema = z.array(
+  z.object({
+    email: z.email(),
+    primary: z.boolean(),
+    verified: z.boolean(),
+  }),
+);
 
 type Session = z.infer<typeof sessionSchema>;
 
@@ -210,6 +219,25 @@ const getGitHubUser = async (accessToken: string) => {
   return parsedResponse.data;
 };
 
+const getGitHubPrimaryEmail = async (accessToken: string) => {
+  const response = await fetch(GITHUB_USER_EMAILS_URL, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  const parsedResponse = githubEmailsSchema.safeParse(await response.json());
+
+  if (!response.ok || !parsedResponse.success) {
+    throw new Error("Failed to fetch GitHub user emails");
+  }
+
+  return parsedResponse.data.find(
+    ({ primary, verified }) => primary && verified,
+  )?.email;
+};
+
 const redirectToLogin = (request: NextRequest) =>
   NextResponse.redirect(new URL("/login", getBaseUrl(request)));
 
@@ -273,10 +301,14 @@ export const finishGitHubSignIn = async (request: NextRequest) => {
   try {
     const accessToken = await getGitHubAccessToken(request, code);
     const githubUser = await getGitHubUser(accessToken);
-    const { email } = githubUser;
+    // If the GitHub user doesn't have a public email set, we need to fetch their primary email address
+    const email =
+      githubUser.email ?? (await getGitHubPrimaryEmail(accessToken));
 
     if (!email) {
-      return redirectToLogin(request);
+      return NextResponse.redirect(
+        new URL("/emailNotFound", getBaseUrl(request)),
+      );
     }
 
     const response = NextResponse.redirect(
