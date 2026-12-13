@@ -9,6 +9,8 @@ if (!isDev) {
   init({
     dsn: "https://bee7036eb429c556dd0f999127e11598@o308775.ingest.us.sentry.io/4512232803270656",
 
+    tunnel: true,
+
     // Add optional integrations for additional features
     integrations: [replayIntegration()],
 
