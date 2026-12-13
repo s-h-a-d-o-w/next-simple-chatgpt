@@ -43,6 +43,7 @@ async function callRouteHandler(model: ModelKey, systemPrompt: string) {
       body: JSON.stringify(body),
     }),
   );
+
   expect(response.status).toBe(200);
 
   const text = await response.text();
@@ -76,6 +77,7 @@ describe("/api/chat", () => {
     const {
       usage: { cacheWriteTokens },
     } = cacheWriteMetadata;
+
     expect(cacheWriteTokens).toBeGreaterThan(4_096);
 
     // Attempt at reducing flakiness.
@@ -88,6 +90,7 @@ describe("/api/chat", () => {
     const {
       usage: { cacheReadTokens },
     } = cacheReadMetadata;
+
     expect(cacheReadTokens).toBeGreaterThan(4_096);
   }, 30_000);
 
@@ -100,6 +103,7 @@ describe("/api/chat", () => {
       "gpt-4.1",
       timestamp + " " + longSystemPrompt.slice(0, 7_000),
     );
+
     expect(inputTokens).toBeGreaterThan(1_023);
     expect(outputTokens).toBeGreaterThan(0);
     expect(cacheReadTokens).toBe(0);
@@ -175,6 +179,7 @@ describe("/api/chat", () => {
     }
 
     const serialized = Buffer.concat(parts as Uint8Array[]).toString();
+
     expect(serialized).toMatchInlineSnapshot(`
       ": stream-open
 

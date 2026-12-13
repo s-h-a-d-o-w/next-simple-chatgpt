@@ -2,9 +2,9 @@
 // The config you add here will be used whenever the server handles a request.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
-import { init } from "@sentry/nextjs";
+import { init, serveTunnelIntegration } from "@sentry/nextjs";
 
-if (process.env.NODE_ENV === "production") {
+if (process.env["NODE_ENV"] === "production") {
   init({
     dsn: "https://bee7036eb429c556dd0f999127e11598@o308775.ingest.us.sentry.io/4512232803270656",
 
@@ -18,4 +18,5 @@ if (process.env.NODE_ENV === "production") {
       // httpBodies: [],
     },
   });
+  serveTunnelIntegration();
 }

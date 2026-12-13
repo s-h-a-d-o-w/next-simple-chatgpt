@@ -121,12 +121,14 @@ describe("fetchModels", () => {
 
     expect(models[id]).toStrictEqual(expectedModel(id));
     expect(fetchMock).toHaveBeenCalledTimes(1 + openRouterModelIds.length);
+
     for (const openRouterId of openRouterModelIds) {
       expect(fetchMock).toHaveBeenCalledWith(
         `https://openrouter.ai/api/v1/model/${openRouterId.slice(OPENROUTER_PREFIX.length)}`,
         expect.any(Object),
       );
     }
+
     expect(Object.keys(models)).toStrictEqual([...modelSelection]);
     expect(getModelsFromFilesystem).not.toHaveBeenCalled();
     expect(getOpenRouterModelsFromFilesystem).not.toHaveBeenCalled();
@@ -213,9 +215,11 @@ describe("fetchModels", () => {
         internalModelSelection.map((id) => [id, expectedModel(id)]),
       ),
     );
+
     for (const id of internalModelSelection) {
       expect(models).not.toHaveProperty(id);
     }
+
     expect(fetchMock).toHaveBeenCalledTimes(1 + openRouterModelIds.length);
   });
 });
